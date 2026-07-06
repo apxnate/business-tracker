@@ -1,6 +1,5 @@
 import "server-only";
 import { and, desc, eq, gte, lte, sql, type SQL } from "drizzle-orm";
-import { format } from "date-fns";
 import { db } from "@/lib/db";
 import { categories, customers, products, transactions } from "@/lib/db/schema";
 import { PAGE_SIZE, resolveDateRange, type TransactionFilters } from "./constants";
@@ -95,32 +94,3 @@ export async function queryTransactionTotals(
   return { income, expense, net: income - expense };
 }
 
-export async function getDashboardSummary(businessId: string): Promise<{
-  todayIncome: number;
-  todayExpense: number;
-  monthNet: number;
-}> {
-  const today = format(new Date(), "yyyy-MM-dd");
-
-  const [todayTotals] = await db
-    .select({
-      income: sql<string>`coalesce(sum(case when ${transactions.kind} = 'income' then ${transactions.amount} else 0 end), 0)`,
-      expense: sql<string>`coalesce(sum(case when ${transactions.kind} = 'expense' then ${transactions.amount} else 0 end), 0)`,
-    })
-    .from(transactions)
-    .where(
-      and(eq(transactions.businessId, businessId), eq(transactions.date, today))
-    );
-
-  const monthTotals = await queryTransactionTotals(businessId, {
-    kind: "all",
-    range: "month",
-    categoryId: "all",
-  });
-
-  return {
-    todayIncome: parseFloat(todayTotals?.income ?? "0"),
-    todayExpense: parseFloat(todayTotals?.expense ?? "0"),
-    monthNet: monthTotals.net,
-  };
-}

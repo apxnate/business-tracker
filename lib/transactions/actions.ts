@@ -1,6 +1,7 @@
 "use server";
 
 import { and, eq, sql } from "drizzle-orm";
+import { revalidateTag } from "next/cache";
 import { db } from "@/lib/db";
 import {
   categories,
@@ -151,6 +152,8 @@ export async function createTransaction(
     await reconcileProductLink(null, product.id);
   }
 
+  revalidateTag(`transactions:${business.id}`);
+
   return {
     id: created.id,
     kind: created.kind,
@@ -215,6 +218,8 @@ export async function updateTransaction(
 
   await reconcileProductLink(existing.productId, product?.id ?? null);
 
+  revalidateTag(`transactions:${business.id}`);
+
   return {
     id: updated.id,
     kind: updated.kind,
@@ -244,4 +249,6 @@ export async function deleteTransaction(id: string): Promise<void> {
   if (deleted.productId) {
     await reconcileProductLink(deleted.productId, null);
   }
+
+  revalidateTag(`transactions:${business.id}`);
 }

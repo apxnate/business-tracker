@@ -68,6 +68,7 @@ export const categories = pgTable(
     name: text("name").notNull(),
     kind: categoryKindEnum("kind").notNull(),
     color: text("color").notNull(),
+    monthlyBudget: numeric("monthly_budget", { precision: 12, scale: 2 }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),

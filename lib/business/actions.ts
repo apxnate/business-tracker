@@ -119,7 +119,12 @@ export async function deleteBusiness(businessId: string) {
 
 export async function createCategory(
   businessId: string,
-  input: { name: string; kind: CategoryKind; color: string }
+  input: {
+    name: string;
+    kind: CategoryKind;
+    color: string;
+    monthlyBudget?: string | null;
+  }
 ) {
   const userId = await requireUserId();
   await assertOwnsBusiness(businessId, userId);
@@ -128,7 +133,38 @@ export async function createCategory(
     .pick({ name: true, kind: true, color: true })
     .parse(input);
 
-  await db.insert(categories).values({ businessId, ...parsed });
+  await db.insert(categories).values({
+    businessId,
+    ...parsed,
+    monthlyBudget: input.monthlyBudget || null,
+  });
+  revalidatePath("/settings/businesses");
+}
+
+export async function updateCategory(
+  categoryId: string,
+  input: { name: string; color: string; monthlyBudget?: string | null }
+) {
+  const userId = await requireUserId();
+
+  const [owned] = await db
+    .select({ id: categories.id })
+    .from(categories)
+    .innerJoin(businesses, eq(categories.businessId, businesses.id))
+    .where(and(eq(categories.id, categoryId), eq(businesses.userId, userId)))
+    .limit(1);
+
+  if (!owned) throw new Error("Category not found.");
+
+  const parsed = insertCategorySchema
+    .pick({ name: true, color: true })
+    .parse(input);
+
+  await db
+    .update(categories)
+    .set({ ...parsed, monthlyBudget: input.monthlyBudget || null })
+    .where(eq(categories.id, categoryId));
+
   revalidatePath("/settings/businesses");
 }
 

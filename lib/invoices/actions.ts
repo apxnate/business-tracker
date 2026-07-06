@@ -1,6 +1,7 @@
 "use server";
 
 import { and, eq } from "drizzle-orm";
+import { revalidateTag } from "next/cache";
 import { db } from "@/lib/db";
 import {
   categories,
@@ -189,4 +190,6 @@ export async function markInvoicePaid(
     customerId: invoice.customerId,
     invoiceId: invoice.id,
   });
+
+  revalidateTag(`transactions:${business.id}`);
 }
