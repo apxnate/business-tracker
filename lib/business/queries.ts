@@ -3,7 +3,12 @@ import { cookies } from "next/headers";
 import { auth } from "@clerk/nextjs/server";
 import { eq, and, asc } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { businesses, categories, type Business } from "@/lib/db/schema";
+import {
+  businesses,
+  categories,
+  customers,
+  type Business,
+} from "@/lib/db/schema";
 import { ACTIVE_BUSINESS_COOKIE } from "./constants";
 
 export async function getUserBusinesses(): Promise<Business[]> {
@@ -55,4 +60,12 @@ export async function getBusinessCategories(businessId: string) {
     .from(categories)
     .where(eq(categories.businessId, businessId))
     .orderBy(asc(categories.kind), asc(categories.name));
+}
+
+export async function getBusinessCustomers(businessId: string) {
+  return db
+    .select({ id: customers.id, name: customers.name })
+    .from(customers)
+    .where(eq(customers.businessId, businessId))
+    .orderBy(asc(customers.name));
 }

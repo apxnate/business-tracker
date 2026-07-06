@@ -9,10 +9,12 @@ export function PageHeader({
   title,
   actionLabel,
   actionHref,
+  onAction,
 }: {
   title: string;
   actionLabel?: string;
   actionHref?: string;
+  onAction?: () => void;
 }) {
   return (
     <div className="flex h-16 shrink-0 items-center justify-between gap-4 border-b px-4 md:px-6">
@@ -24,9 +26,10 @@ export function PageHeader({
           className="hidden md:inline-flex"
           asChild={!!actionHref}
           onClick={
-            actionHref
+            onAction ??
+            (actionHref
               ? undefined
-              : () => toast.message(`${actionLabel} is coming in Phase X.`)
+              : () => toast.message(`${actionLabel} is coming in Phase X.`))
           }
         >
           {actionHref ? (

@@ -5,7 +5,15 @@ import { Plus } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 
-export function Fab({ label, href }: { label: string; href?: string }) {
+export function Fab({
+  label,
+  href,
+  onAction,
+}: {
+  label: string;
+  href?: string;
+  onAction?: () => void;
+}) {
   return (
     <div className="fixed right-4 bottom-20 z-30 md:hidden">
       <Button
@@ -14,9 +22,8 @@ export function Fab({ label, href }: { label: string; href?: string }) {
         asChild={!!href}
         aria-label={label}
         onClick={
-          href
-            ? undefined
-            : () => toast.message(`${label} is coming in Phase X.`)
+          onAction ??
+          (href ? undefined : () => toast.message(`${label} is coming in Phase X.`))
         }
       >
         {href ? (

@@ -1,8 +1,32 @@
-import { ShoppingCart } from "lucide-react";
-import { PlaceholderPage } from "@/components/placeholder-page";
+import { redirect } from "next/navigation";
+import { TransactionsView } from "@/components/transactions/transactions-view";
+import { queryTransactions, queryTransactionTotals } from "@/lib/transactions/queries";
+import { DEFAULT_FILTERS } from "@/lib/transactions/constants";
+import {
+  getActiveBusiness,
+  getBusinessCategories,
+  getBusinessCustomers,
+} from "@/lib/business/queries";
 
-export default function SalesPage() {
+export default async function SalesPage() {
+  const business = await getActiveBusiness();
+  if (!business) redirect("/onboarding");
+
+  const [categories, customers, page, totals] = await Promise.all([
+    getBusinessCategories(business.id),
+    getBusinessCustomers(business.id),
+    queryTransactions(business.id, DEFAULT_FILTERS, 0),
+    queryTransactionTotals(business.id, DEFAULT_FILTERS),
+  ]);
+
   return (
-    <PlaceholderPage title="Sales" actionLabel="New Sale" icon={ShoppingCart} />
+    <TransactionsView
+      initialTransactions={page.rows}
+      initialHasMore={page.hasMore}
+      initialTotals={totals}
+      categories={categories}
+      customers={customers}
+      currency={business.currency}
+    />
   );
 }
