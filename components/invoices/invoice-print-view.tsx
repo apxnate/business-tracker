@@ -57,30 +57,32 @@ export function InvoicePrintView({
         </div>
       </div>
 
-      <table className="mt-6 w-full text-sm">
-        <thead>
-          <tr className="border-b text-left text-muted-foreground print:text-black">
-            <th className="py-2 font-medium">Description</th>
-            <th className="py-2 text-right font-medium">Qty</th>
-            <th className="py-2 text-right font-medium">Unit price</th>
-            <th className="py-2 text-right font-medium">Total</th>
-          </tr>
-        </thead>
-        <tbody>
-          {invoice.items.map((item) => (
-            <tr key={item.id} className="border-b">
-              <td className="py-2">{item.description}</td>
-              <td className="py-2 text-right tabular-nums">{item.quantity}</td>
-              <td className="py-2 text-right tabular-nums">
-                {formatCurrency(item.unitPrice, currency)}
-              </td>
-              <td className="py-2 text-right tabular-nums">
-                {formatCurrency(item.lineTotal, currency)}
-              </td>
+      <div className="overflow-x-auto">
+        <table className="mt-6 w-full min-w-[420px] text-sm">
+          <thead>
+            <tr className="border-b text-left text-muted-foreground print:text-black">
+              <th className="py-2 font-medium">Description</th>
+              <th className="py-2 text-right font-medium">Qty</th>
+              <th className="py-2 text-right font-medium">Unit price</th>
+              <th className="py-2 text-right font-medium">Total</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {invoice.items.map((item) => (
+              <tr key={item.id} className="border-b">
+                <td className="py-2">{item.description}</td>
+                <td className="py-2 text-right tabular-nums">{item.quantity}</td>
+                <td className="py-2 text-right tabular-nums">
+                  {formatCurrency(item.unitPrice, currency)}
+                </td>
+                <td className="py-2 text-right tabular-nums">
+                  {formatCurrency(item.lineTotal, currency)}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
       <div className="mt-4 flex flex-col items-end gap-1 text-sm">
         <div className="flex w-48 justify-between">

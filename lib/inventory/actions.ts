@@ -1,9 +1,11 @@
 "use server";
 
 import { and, eq, sql } from "drizzle-orm";
+import { revalidateTag } from "next/cache";
 import { db } from "@/lib/db";
 import { products, stockMovements, type Product } from "@/lib/db/schema";
 import { getActiveBusiness } from "@/lib/business/queries";
+import { businessCacheTag } from "@/lib/cache";
 import {
   productFormSchema,
   stockAdjustmentSchema,
@@ -77,6 +79,7 @@ export async function createProduct(
     })
     .returning();
 
+  revalidateTag(businessCacheTag(business.id));
   return created;
 }
 
@@ -105,6 +108,7 @@ export async function updateProduct(
     .returning();
 
   if (!updated) throw new Error("Product not found.");
+  revalidateTag(businessCacheTag(business.id));
   return updated;
 }
 
@@ -138,5 +142,6 @@ export async function adjustStock(
     note: values.note || null,
   });
 
+  revalidateTag(businessCacheTag(business.id));
   return updated;
 }

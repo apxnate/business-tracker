@@ -12,6 +12,7 @@ import {
   transactions,
 } from "@/lib/db/schema";
 import { getActiveBusiness } from "@/lib/business/queries";
+import { businessCacheTag } from "@/lib/cache";
 import {
   invoiceFormSchema,
   markPaidSchema,
@@ -115,6 +116,8 @@ export async function createInvoice(
 
   const detail = await getInvoiceDetail(business.id, created.id);
   if (!detail) throw new Error("Couldn't load the invoice you just created.");
+
+  revalidateTag(businessCacheTag(business.id));
   return detail;
 }
 
@@ -136,6 +139,8 @@ export async function markInvoiceSent(id: string): Promise<void> {
   if (result.length === 0) {
     throw new Error("Only draft invoices can be marked as sent.");
   }
+
+  revalidateTag(businessCacheTag(business.id));
 }
 
 export async function markInvoicePaid(
@@ -191,5 +196,5 @@ export async function markInvoicePaid(
     invoiceId: invoice.id,
   });
 
-  revalidateTag(`transactions:${business.id}`);
+  revalidateTag(businessCacheTag(business.id));
 }

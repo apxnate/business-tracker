@@ -31,6 +31,22 @@ export async function markOverdueInvoices(businessId: string): Promise<void> {
     );
 }
 
+/**
+ * Same as markOverdueInvoices but across every business at once, for the
+ * daily cron job. Returns the distinct business IDs that had at least one
+ * invoice flipped, so callers can revalidate just those businesses' cache.
+ */
+export async function markAllOverdueInvoices(): Promise<string[]> {
+  const today = new Date().toISOString().slice(0, 10);
+  const updated = await db
+    .update(invoices)
+    .set({ status: "overdue" })
+    .where(and(eq(invoices.status, "sent"), lt(invoices.dueDate, today)))
+    .returning({ businessId: invoices.businessId });
+
+  return [...new Set(updated.map((row) => row.businessId))];
+}
+
 export type InvoiceListItem = {
   id: string;
   invoiceNumber: string;

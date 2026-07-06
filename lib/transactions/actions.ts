@@ -11,6 +11,7 @@ import {
   transactions,
 } from "@/lib/db/schema";
 import { getActiveBusiness } from "@/lib/business/queries";
+import { businessCacheTag } from "@/lib/cache";
 import { transactionFormSchema, type TransactionFormValues } from "./schema";
 import {
   queryTransactions,
@@ -152,7 +153,7 @@ export async function createTransaction(
     await reconcileProductLink(null, product.id);
   }
 
-  revalidateTag(`transactions:${business.id}`);
+  revalidateTag(businessCacheTag(business.id));
 
   return {
     id: created.id,
@@ -218,7 +219,7 @@ export async function updateTransaction(
 
   await reconcileProductLink(existing.productId, product?.id ?? null);
 
-  revalidateTag(`transactions:${business.id}`);
+  revalidateTag(businessCacheTag(business.id));
 
   return {
     id: updated.id,
@@ -250,5 +251,5 @@ export async function deleteTransaction(id: string): Promise<void> {
     await reconcileProductLink(deleted.productId, null);
   }
 
-  revalidateTag(`transactions:${business.id}`);
+  revalidateTag(businessCacheTag(business.id));
 }

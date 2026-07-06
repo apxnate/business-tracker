@@ -58,7 +58,7 @@ export function InvoiceLineItemRow({
     <div className="flex flex-col gap-2 rounded-md border p-3">
       <div className="flex items-center justify-between gap-2">
         <Select value={productId ?? "none"} onValueChange={handleProductChange}>
-          <SelectTrigger className="h-9 w-48">
+          <SelectTrigger className="h-11 w-48 md:h-9">
             <SelectValue placeholder="No product" />
           </SelectTrigger>
           <SelectContent>
@@ -74,7 +74,7 @@ export function InvoiceLineItemRow({
           type="button"
           variant="ghost"
           size="icon"
-          className="size-9 shrink-0 text-muted-foreground"
+          className="shrink-0 text-muted-foreground"
           onClick={onRemove}
           disabled={!canRemove}
           aria-label="Remove line item"

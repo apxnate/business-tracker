@@ -283,7 +283,7 @@ function CategoryFormDialog({
                 type="color"
                 value={color}
                 onChange={(e) => setColor(e.target.value)}
-                className="h-9 w-14 cursor-pointer rounded-md border"
+                className="h-11 w-14 cursor-pointer rounded-md border md:h-9"
               />
             </div>
           </div>

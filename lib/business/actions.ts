@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { cookies } from "next/headers";
 import { auth } from "@clerk/nextjs/server";
 import { eq, and } from "drizzle-orm";
@@ -15,6 +15,7 @@ import {
 } from "@/lib/db/schema";
 import { DEFAULT_CATEGORIES } from "./default-categories";
 import { ACTIVE_BUSINESS_COOKIE } from "./constants";
+import { businessCacheTag } from "@/lib/cache";
 
 type BusinessType = (typeof businessTypeEnum.enumValues)[number];
 type CategoryKind = (typeof categoryKindEnum.enumValues)[number];
@@ -72,6 +73,7 @@ export async function createBusiness(input: {
   await setActiveBusinessCookie(business.id);
 
   revalidatePath("/", "layout");
+  revalidateTag(businessCacheTag(business.id));
   return { id: business.id };
 }
 
@@ -96,6 +98,7 @@ export async function renameBusiness(businessId: string, name: string) {
 
   revalidatePath("/", "layout");
   revalidatePath("/settings/businesses");
+  revalidateTag(businessCacheTag(businessId));
 }
 
 export async function deleteBusiness(businessId: string) {
@@ -115,6 +118,7 @@ export async function deleteBusiness(businessId: string) {
 
   revalidatePath("/", "layout");
   revalidatePath("/settings/businesses");
+  revalidateTag(businessCacheTag(businessId));
 }
 
 export async function createCategory(
@@ -139,6 +143,7 @@ export async function createCategory(
     monthlyBudget: input.monthlyBudget || null,
   });
   revalidatePath("/settings/businesses");
+  revalidateTag(businessCacheTag(businessId));
 }
 
 export async function updateCategory(
@@ -148,7 +153,7 @@ export async function updateCategory(
   const userId = await requireUserId();
 
   const [owned] = await db
-    .select({ id: categories.id })
+    .select({ id: categories.id, businessId: categories.businessId })
     .from(categories)
     .innerJoin(businesses, eq(categories.businessId, businesses.id))
     .where(and(eq(categories.id, categoryId), eq(businesses.userId, userId)))
@@ -166,13 +171,14 @@ export async function updateCategory(
     .where(eq(categories.id, categoryId));
 
   revalidatePath("/settings/businesses");
+  revalidateTag(businessCacheTag(owned.businessId));
 }
 
 export async function deleteCategory(categoryId: string) {
   const userId = await requireUserId();
 
   const [owned] = await db
-    .select({ id: categories.id })
+    .select({ id: categories.id, businessId: categories.businessId })
     .from(categories)
     .innerJoin(businesses, eq(categories.businessId, businesses.id))
     .where(and(eq(categories.id, categoryId), eq(businesses.userId, userId)))
@@ -189,4 +195,5 @@ export async function deleteCategory(categoryId: string) {
   }
 
   revalidatePath("/settings/businesses");
+  revalidateTag(businessCacheTag(owned.businessId));
 }

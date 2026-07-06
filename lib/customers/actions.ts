@@ -1,9 +1,11 @@
 "use server";
 
 import { and, eq } from "drizzle-orm";
+import { revalidateTag } from "next/cache";
 import { db } from "@/lib/db";
 import { customers, type Customer } from "@/lib/db/schema";
 import { getActiveBusiness } from "@/lib/business/queries";
+import { businessCacheTag } from "@/lib/cache";
 import { customerFormSchema, type CustomerFormValues } from "./schema";
 
 async function requireActiveBusiness() {
@@ -29,6 +31,7 @@ export async function createCustomer(
     })
     .returning();
 
+  revalidateTag(businessCacheTag(business.id));
   return created;
 }
 
@@ -51,5 +54,6 @@ export async function updateCustomer(
     .returning();
 
   if (!updated) throw new Error("Customer not found.");
+  revalidateTag(businessCacheTag(business.id));
   return updated;
 }

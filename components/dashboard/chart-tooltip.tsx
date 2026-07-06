@@ -1,5 +1,3 @@
-"use client";
-
 import type { TooltipPayloadEntry } from "recharts";
 import { formatCurrency } from "@/lib/transactions/format";
 

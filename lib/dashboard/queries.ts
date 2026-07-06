@@ -13,6 +13,7 @@ import {
 } from "@/lib/db/schema";
 import { getLowStockProducts } from "@/lib/inventory/queries";
 import { markOverdueInvoices } from "@/lib/invoices/queries";
+import { businessCacheTag } from "@/lib/cache";
 import {
   resolveDashboardRange,
   resolvePreviousRange,
@@ -20,10 +21,6 @@ import {
   type DashboardFilters,
 } from "./constants";
 import { fillDateRange } from "./format";
-
-function dashboardTag(businessId: string) {
-  return `transactions:${businessId}`;
-}
 
 async function sumRange(
   businessId: string,
@@ -302,7 +299,7 @@ export async function getDashboardData(
   return unstable_cache(
     () => computeDashboardData(businessId, from, to, prevFrom, prevTo),
     ["dashboard-data", businessId, from, to, prevFrom, prevTo],
-    { tags: [dashboardTag(businessId)], revalidate: 300 }
+    { tags: [businessCacheTag(businessId)], revalidate: 300 }
   )();
 }
 
@@ -370,6 +367,6 @@ export async function getDashboardAlerts(businessId: string): Promise<DashboardA
   return unstable_cache(
     () => computeAlerts(businessId),
     ["dashboard-alerts", businessId],
-    { tags: [dashboardTag(businessId)], revalidate: 300 }
+    { tags: [businessCacheTag(businessId)], revalidate: 300 }
   )();
 }

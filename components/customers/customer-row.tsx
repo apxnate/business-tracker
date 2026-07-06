@@ -1,5 +1,3 @@
-"use client";
-
 import Link from "next/link";
 import { formatCurrency, formatGroupLabel } from "@/lib/transactions/format";
 import type { CustomerWithStats } from "@/lib/customers/queries";

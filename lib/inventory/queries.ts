@@ -25,3 +25,12 @@ export async function getLowStockProducts(
     )
     .orderBy(asc(products.stock));
 }
+
+/** Low-stock products across every business, for the daily cron job. */
+export async function getAllLowStockProducts(): Promise<Product[]> {
+  return db
+    .select()
+    .from(products)
+    .where(lte(products.stock, products.lowStockThreshold))
+    .orderBy(asc(products.stock));
+}
