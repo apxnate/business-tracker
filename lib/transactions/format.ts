@@ -18,6 +18,15 @@ export function formatSignedCurrency(
   return kind === "expense" ? `-${formatted}` : `+${formatted}`;
 }
 
+/** Renders an ISO date (yyyy-MM-dd) as an absolute date, e.g. "Jul 6, 2026". */
+export function formatDate(isoDate: string) {
+  return new Intl.DateTimeFormat("en-PH", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  }).format(parseISO(isoDate));
+}
+
 /** Renders an ISO date (yyyy-MM-dd) as a friendly group label. */
 export function formatGroupLabel(isoDate: string) {
   const date = parseISO(isoDate);

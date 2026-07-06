@@ -15,7 +15,7 @@ export function Sidebar() {
   return (
     <aside
       className={cn(
-        "hidden shrink-0 flex-col border-r bg-background transition-[width] duration-200 md:flex",
+        "hidden shrink-0 flex-col border-r bg-background transition-[width] duration-200 md:flex print:hidden",
         collapsed ? "md:w-16" : "md:w-60"
       )}
     >

@@ -17,7 +17,7 @@ export function PageHeader({
   onAction?: () => void;
 }) {
   return (
-    <div className="flex h-16 shrink-0 items-center justify-between gap-4 border-b px-4 md:px-6">
+    <div className="flex h-16 shrink-0 items-center justify-between gap-4 border-b px-4 md:px-6 print:hidden">
       <h1 className="truncate text-xl font-semibold tracking-tight md:text-2xl">
         {title}
       </h1>

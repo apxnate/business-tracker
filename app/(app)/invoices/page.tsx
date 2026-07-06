@@ -1,12 +1,15 @@
-import { FileText } from "lucide-react";
-import { PlaceholderPage } from "@/components/placeholder-page";
+import { redirect } from "next/navigation";
+import { InvoicesView } from "@/components/invoices/invoices-view";
+import { getInvoices } from "@/lib/invoices/queries";
+import { getActiveBusiness } from "@/lib/business/queries";
 
-export default function InvoicesPage() {
+export default async function InvoicesPage() {
+  const business = await getActiveBusiness();
+  if (!business) redirect("/onboarding");
+
+  const invoices = await getInvoices(business.id, "all");
+
   return (
-    <PlaceholderPage
-      title="Invoices"
-      actionLabel="New Invoice"
-      icon={FileText}
-    />
+    <InvoicesView initialInvoices={invoices} currency={business.currency} />
   );
 }

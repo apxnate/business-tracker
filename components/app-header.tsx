@@ -11,7 +11,7 @@ export function AppHeader({
   activeBusinessId: string | null;
 }) {
   return (
-    <header className="flex h-16 shrink-0 items-center justify-end gap-2 border-b px-4 md:gap-3 md:px-6">
+    <header className="flex h-16 shrink-0 items-center justify-end gap-2 border-b px-4 md:gap-3 md:px-6 print:hidden">
       <BusinessSwitcher
         businesses={businesses}
         activeBusinessId={activeBusinessId}
