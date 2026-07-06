@@ -11,6 +11,7 @@ import { TopIncomeCategoriesList } from "./top-income-categories-list";
 import { TopProductsTable } from "./top-products-table";
 import { TopCustomersList } from "./top-customers-list";
 import { AlertsPanel } from "./alerts-panel";
+import { LatestInsightCard } from "@/components/insights/latest-insight-card";
 import { fetchDashboardData } from "@/lib/dashboard/actions";
 import {
   DEFAULT_DASHBOARD_FILTERS,
@@ -18,14 +19,17 @@ import {
   type DashboardFilters,
 } from "@/lib/dashboard/constants";
 import type { DashboardAlerts, DashboardData } from "@/lib/dashboard/queries";
+import type { InsightRecord } from "@/lib/insights/queries";
 
 export function DashboardView({
   initialData,
   initialAlerts,
+  latestInsight,
   currency,
 }: {
   initialData: DashboardData;
   initialAlerts: DashboardAlerts;
+  latestInsight: InsightRecord | null;
   currency: string;
 }) {
   const [filters, setFilters] = useState<DashboardFilters>(
@@ -91,6 +95,8 @@ export function DashboardView({
             to={to}
             currency={currency}
           />
+
+          <LatestInsightCard insight={latestInsight} />
 
           <AlertsPanel alerts={initialAlerts} currency={currency} />
         </div>
