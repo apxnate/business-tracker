@@ -32,6 +32,7 @@ import {
 } from "@/components/ui/sheet";
 import { TransactionRow } from "./transaction-row";
 import { TransactionFormModal } from "./transaction-form-modal";
+import { createCustomer } from "@/lib/customers/actions";
 import {
   createTransaction,
   deleteTransaction,
@@ -93,7 +94,7 @@ export function TransactionsView({
   initialHasMore,
   initialTotals,
   categories,
-  customers,
+  customers: initialCustomers,
   products,
   currency,
 }: {
@@ -105,6 +106,7 @@ export function TransactionsView({
   products: ProductOption[];
   currency: string;
 }) {
+  const [customers, setCustomers] = useState<CustomerOption[]>(initialCustomers);
   const [filters, setFilters] = useState<TransactionFilters>(DEFAULT_FILTERS);
   const [transactions, setTransactions] =
     useState<TransactionListItem[]>(initialTransactions);
@@ -323,6 +325,29 @@ export function TransactionsView({
     setFormState({ mode: "add" });
   }
 
+  async function handleCreateCustomer(name: string): Promise<string | null> {
+    try {
+      const created = await createCustomer({
+        name,
+        email: "",
+        phone: "",
+        notes: "",
+      });
+      setCustomers((prev) =>
+        [...prev, { id: created.id, name: created.name }].sort((a, b) =>
+          a.name.localeCompare(b.name)
+        )
+      );
+      toast.success("Customer added.");
+      return created.id;
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Couldn't add customer."
+      );
+      return null;
+    }
+  }
+
   return (
     <>
       <PageHeader title="Sales" actionLabel="New Sale" onAction={openAdd} />
@@ -471,6 +496,7 @@ export function TransactionsView({
         categories={categories}
         customers={customers}
         products={products}
+        onCreateCustomer={handleCreateCustomer}
         defaultValues={
           formState.transaction
             ? {

@@ -12,6 +12,7 @@ export function TransactionFormModal({
   categories,
   customers,
   products,
+  onCreateCustomer,
   defaultValues,
   onSubmit,
 }: {
@@ -21,6 +22,7 @@ export function TransactionFormModal({
   categories: Category[];
   customers: { id: string; name: string }[];
   products: { id: string; name: string }[];
+  onCreateCustomer?: (name: string) => Promise<string | null>;
   defaultValues?: Partial<TransactionFormValues>;
   onSubmit: (values: TransactionFormValues) => Promise<void>;
 }) {
@@ -39,6 +41,7 @@ export function TransactionFormModal({
         categories={categories}
         customers={customers}
         products={products}
+        onCreateCustomer={onCreateCustomer}
         defaultValues={defaultValues}
         onSubmit={handleSubmit}
         onCancel={() => onOpenChange(false)}

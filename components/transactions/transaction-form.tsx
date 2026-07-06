@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/select";
 import { AmountInput } from "./amount-input";
 import { CategoryChips } from "./category-chips";
+import { CustomerCombobox } from "@/components/customers/customer-combobox";
 import {
   transactionFormSchema,
   type TransactionFormValues,
@@ -33,6 +34,7 @@ export function TransactionForm({
   categories,
   customers,
   products,
+  onCreateCustomer,
   defaultValues,
   onSubmit,
   onCancel,
@@ -41,6 +43,7 @@ export function TransactionForm({
   categories: Category[];
   customers: { id: string; name: string }[];
   products: { id: string; name: string }[];
+  onCreateCustomer?: (name: string) => Promise<string | null>;
   defaultValues?: Partial<TransactionFormValues>;
   onSubmit: (values: TransactionFormValues) => Promise<void>;
   onCancel?: () => void;
@@ -156,26 +159,14 @@ export function TransactionForm({
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Customer</FormLabel>
-                <Select
-                  value={field.value ?? "none"}
-                  onValueChange={(v) =>
-                    field.onChange(v === "none" ? null : v)
-                  }
-                >
-                  <FormControl>
-                    <SelectTrigger className="h-11 w-full md:h-9">
-                      <SelectValue />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    <SelectItem value="none">No customer</SelectItem>
-                    {customers.map((customer) => (
-                      <SelectItem key={customer.id} value={customer.id}>
-                        {customer.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <FormControl>
+                  <CustomerCombobox
+                    customers={customers}
+                    value={field.value ?? null}
+                    onChange={field.onChange}
+                    onCreate={onCreateCustomer}
+                  />
+                </FormControl>
                 <FormMessage />
               </FormItem>
             )}
