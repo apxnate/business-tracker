@@ -40,7 +40,7 @@ export function BusinessSwitcher({
       <DropdownMenuTrigger asChild>
         <Button
           variant="outline"
-          className="w-56 justify-between"
+          className="h-11 w-36 justify-between sm:w-48 md:h-9 md:w-56"
           disabled={isPending}
         >
           <span className="flex items-center gap-2 truncate">

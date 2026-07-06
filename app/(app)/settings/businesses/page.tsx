@@ -5,6 +5,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { PageHeader } from "@/components/page-header";
+import { Fab } from "@/components/fab";
 import { BusinessesTable } from "@/components/business/businesses-table";
 import { CategoriesManager } from "@/components/business/categories-manager";
 import {
@@ -32,44 +34,42 @@ export default async function BusinessesSettingsPage({
   const categories = await getBusinessCategories(selectedBusinessId);
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-6 py-12">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">
-          Manage businesses
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Rename or delete businesses, and manage income and expense
-          categories for each.
-        </p>
+    <>
+      <PageHeader
+        title="Manage Businesses"
+        actionLabel="Add Business"
+        actionHref="/onboarding"
+      />
+      <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-8 md:px-6 md:py-12">
+        <Card>
+          <CardHeader>
+            <CardTitle>Your businesses</CardTitle>
+            <CardDescription>
+              Everything you track lives under a business.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <BusinessesTable businesses={businesses} />
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Categories</CardTitle>
+            <CardDescription>
+              Income and expense categories are scoped to a single business.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <CategoriesManager
+              businesses={businesses}
+              selectedBusinessId={selectedBusinessId}
+              categories={categories}
+            />
+          </CardContent>
+        </Card>
       </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Your businesses</CardTitle>
-          <CardDescription>
-            Everything you track lives under a business.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <BusinessesTable businesses={businesses} />
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Categories</CardTitle>
-          <CardDescription>
-            Income and expense categories are scoped to a single business.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <CategoriesManager
-            businesses={businesses}
-            selectedBusinessId={selectedBusinessId}
-            categories={categories}
-          />
-        </CardContent>
-      </Card>
-    </div>
+      <Fab label="Add Business" href="/onboarding" />
+    </>
   );
 }
