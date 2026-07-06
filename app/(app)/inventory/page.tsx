@@ -1,12 +1,15 @@
-import { Package } from "lucide-react";
-import { PlaceholderPage } from "@/components/placeholder-page";
+import { redirect } from "next/navigation";
+import { InventoryView } from "@/components/inventory/inventory-view";
+import { getProducts } from "@/lib/inventory/queries";
+import { getActiveBusiness } from "@/lib/business/queries";
 
-export default function InventoryPage() {
+export default async function InventoryPage() {
+  const business = await getActiveBusiness();
+  if (!business) redirect("/onboarding");
+
+  const products = await getProducts(business.id);
+
   return (
-    <PlaceholderPage
-      title="Inventory"
-      actionLabel="New Product"
-      icon={Package}
-    />
+    <InventoryView initialProducts={products} currency={business.currency} />
   );
 }

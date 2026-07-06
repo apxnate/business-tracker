@@ -1,20 +1,6 @@
 "use client";
 
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
-import { useIsMobile } from "@/hooks/use-is-mobile";
+import { ResponsiveModal } from "@/components/responsive-modal";
 import { TransactionForm } from "./transaction-form";
 import type { TransactionFormValues } from "@/lib/transactions/schema";
 import type { Category } from "@/lib/db/schema";
@@ -25,6 +11,7 @@ export function TransactionFormModal({
   title,
   categories,
   customers,
+  products,
   defaultValues,
   onSubmit,
 }: {
@@ -33,11 +20,10 @@ export function TransactionFormModal({
   title: string;
   categories: Category[];
   customers: { id: string; name: string }[];
+  products: { id: string; name: string }[];
   defaultValues?: Partial<TransactionFormValues>;
   onSubmit: (values: TransactionFormValues) => Promise<void>;
 }) {
-  const isMobile = useIsMobile();
-
   async function handleSubmit(values: TransactionFormValues) {
     try {
       await onSubmit(values);
@@ -47,46 +33,16 @@ export function TransactionFormModal({
     }
   }
 
-  const formContent = (
-    <TransactionForm
-      categories={categories}
-      customers={customers}
-      defaultValues={defaultValues}
-      onSubmit={handleSubmit}
-      onCancel={() => onOpenChange(false)}
-    />
-  );
-
-  if (isMobile) {
-    return (
-      <Sheet open={open} onOpenChange={onOpenChange}>
-        <SheetContent
-          side="bottom"
-          className="flex max-h-[90dvh] flex-col gap-0 rounded-t-2xl pb-[env(safe-area-inset-bottom)]"
-        >
-          <SheetHeader>
-            <SheetTitle>{title}</SheetTitle>
-            <SheetDescription className="sr-only">
-              {title} form
-            </SheetDescription>
-          </SheetHeader>
-          {formContent}
-        </SheetContent>
-      </Sheet>
-    );
-  }
-
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[85vh] flex-col gap-4 overflow-y-auto sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
-          <DialogDescription className="sr-only">
-            {title} form
-          </DialogDescription>
-        </DialogHeader>
-        {formContent}
-      </DialogContent>
-    </Dialog>
+    <ResponsiveModal open={open} onOpenChange={onOpenChange} title={title}>
+      <TransactionForm
+        categories={categories}
+        customers={customers}
+        products={products}
+        defaultValues={defaultValues}
+        onSubmit={handleSubmit}
+        onCancel={() => onOpenChange(false)}
+      />
+    </ResponsiveModal>
   );
 }

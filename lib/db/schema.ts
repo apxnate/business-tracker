@@ -36,6 +36,13 @@ export const invoiceStatusEnum = pgEnum("invoice_status", [
   "overdue",
 ]);
 
+export const stockMovementReasonEnum = pgEnum("stock_movement_reason", [
+  "purchase",
+  "sale",
+  "damage",
+  "correction",
+]);
+
 export const businesses = pgTable(
   "businesses",
   {
@@ -171,6 +178,9 @@ export const transactions = pgTable(
     invoiceId: uuid("invoice_id").references(() => invoices.id, {
       onDelete: "set null",
     }),
+    productId: uuid("product_id").references(() => products.id, {
+      onDelete: "set null",
+    }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -179,7 +189,25 @@ export const transactions = pgTable(
     index("transactions_business_id_idx").on(table.businessId),
     index("transactions_category_id_idx").on(table.categoryId),
     index("transactions_date_idx").on(table.date),
+    index("transactions_product_id_idx").on(table.productId),
   ]
+);
+
+export const stockMovements = pgTable(
+  "stock_movements",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    productId: uuid("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    delta: integer("delta").notNull(),
+    reason: stockMovementReasonEnum("reason").notNull(),
+    note: text("note"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [index("stock_movements_product_id_idx").on(table.productId)]
 );
 
 export const insights = pgTable(
@@ -230,6 +258,15 @@ export const productsRelations = relations(products, ({ one, many }) => ({
     references: [businesses.id],
   }),
   invoiceItems: many(invoiceItems),
+  stockMovements: many(stockMovements),
+  transactions: many(transactions),
+}));
+
+export const stockMovementsRelations = relations(stockMovements, ({ one }) => ({
+  product: one(products, {
+    fields: [stockMovements.productId],
+    references: [products.id],
+  }),
 }));
 
 export const invoicesRelations = relations(invoices, ({ one, many }) => ({
@@ -272,6 +309,10 @@ export const transactionsRelations = relations(transactions, ({ one }) => ({
   invoice: one(invoices, {
     fields: [transactions.invoiceId],
     references: [invoices.id],
+  }),
+  product: one(products, {
+    fields: [transactions.productId],
+    references: [products.id],
   }),
 }));
 
@@ -321,6 +362,9 @@ export const selectTransactionSchema = createSelectSchema(transactions);
 export const insertInsightSchema = createInsertSchema(insights);
 export const selectInsightSchema = createSelectSchema(insights);
 
+export const insertStockMovementSchema = createInsertSchema(stockMovements);
+export const selectStockMovementSchema = createSelectSchema(stockMovements);
+
 export type Business = z.infer<typeof selectBusinessSchema>;
 export type NewBusiness = z.infer<typeof insertBusinessSchema>;
 export type Category = z.infer<typeof selectCategorySchema>;
@@ -337,3 +381,5 @@ export type Transaction = z.infer<typeof selectTransactionSchema>;
 export type NewTransaction = z.infer<typeof insertTransactionSchema>;
 export type Insight = z.infer<typeof selectInsightSchema>;
 export type NewInsight = z.infer<typeof insertInsightSchema>;
+export type StockMovement = z.infer<typeof selectStockMovementSchema>;
+export type NewStockMovement = z.infer<typeof insertStockMovementSchema>;

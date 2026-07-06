@@ -53,6 +53,7 @@ import type { Category } from "@/lib/db/schema";
 
 type Totals = { income: number; expense: number; net: number };
 type CustomerOption = { id: string; name: string };
+type ProductOption = { id: string; name: string };
 
 function matchesFilters(
   item: TransactionListItem,
@@ -93,6 +94,7 @@ export function TransactionsView({
   initialTotals,
   categories,
   customers,
+  products,
   currency,
 }: {
   initialTransactions: TransactionListItem[];
@@ -100,6 +102,7 @@ export function TransactionsView({
   initialTotals: Totals;
   categories: Category[];
   customers: CustomerOption[];
+  products: ProductOption[];
   currency: string;
 }) {
   const [filters, setFilters] = useState<TransactionFilters>(DEFAULT_FILTERS);
@@ -169,6 +172,9 @@ export function TransactionsView({
     const customer = values.customerId
       ? (customers.find((c) => c.id === values.customerId) ?? null)
       : null;
+    const product = values.productId
+      ? (products.find((p) => p.id === values.productId) ?? null)
+      : null;
 
     const optimistic: TransactionListItem = {
       id: `temp-${crypto.randomUUID()}`,
@@ -184,6 +190,7 @@ export function TransactionsView({
         kind: category.kind,
       },
       customer,
+      product,
     };
 
     const visible = matchesFilters(optimistic, filters);
@@ -223,6 +230,9 @@ export function TransactionsView({
     const customer = values.customerId
       ? (customers.find((c) => c.id === values.customerId) ?? null)
       : null;
+    const product = values.productId
+      ? (products.find((p) => p.id === values.productId) ?? null)
+      : null;
 
     const updated: TransactionListItem = {
       ...original,
@@ -237,6 +247,7 @@ export function TransactionsView({
         kind: category.kind,
       },
       customer,
+      product,
     };
 
     const stillVisible = matchesFilters(updated, filters);
@@ -459,6 +470,7 @@ export function TransactionsView({
         title={formState.mode === "edit" ? "Edit transaction" : "Add transaction"}
         categories={categories}
         customers={customers}
+        products={products}
         defaultValues={
           formState.transaction
             ? {
@@ -468,6 +480,7 @@ export function TransactionsView({
                 description: formState.transaction.description ?? "",
                 date: formState.transaction.date,
                 customerId: formState.transaction.customer?.id ?? null,
+                productId: formState.transaction.product?.id ?? null,
               }
             : undefined
         }

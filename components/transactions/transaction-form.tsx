@@ -32,6 +32,7 @@ import type { Category } from "@/lib/db/schema";
 export function TransactionForm({
   categories,
   customers,
+  products,
   defaultValues,
   onSubmit,
   onCancel,
@@ -39,6 +40,7 @@ export function TransactionForm({
 }: {
   categories: Category[];
   customers: { id: string; name: string }[];
+  products: { id: string; name: string }[];
   defaultValues?: Partial<TransactionFormValues>;
   onSubmit: (values: TransactionFormValues) => Promise<void>;
   onCancel?: () => void;
@@ -53,6 +55,7 @@ export function TransactionForm({
       description: "",
       date: format(new Date(), "yyyy-MM-dd"),
       customerId: null,
+      productId: null,
       ...defaultValues,
     },
   });
@@ -173,6 +176,42 @@ export function TransactionForm({
                     ))}
                   </SelectContent>
                 </Select>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        )}
+
+        {kind === "income" && (
+          <FormField
+            control={form.control}
+            name="productId"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Product</FormLabel>
+                <Select
+                  value={field.value ?? "none"}
+                  onValueChange={(v) =>
+                    field.onChange(v === "none" ? null : v)
+                  }
+                >
+                  <FormControl>
+                    <SelectTrigger className="h-11 w-full md:h-9">
+                      <SelectValue />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    <SelectItem value="none">No product</SelectItem>
+                    {products.map((product) => (
+                      <SelectItem key={product.id} value={product.id}>
+                        {product.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <p className="text-xs text-muted-foreground">
+                  Linking a product decrements its stock by 1.
+                </p>
                 <FormMessage />
               </FormItem>
             )}

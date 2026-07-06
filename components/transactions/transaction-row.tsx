@@ -85,6 +85,7 @@ export function TransactionRow({
         <p className="truncate text-xs text-muted-foreground">
           {transaction.category.name}
           {transaction.customer && ` · ${transaction.customer.name}`}
+          {transaction.product && ` · ${transaction.product.name}`}
         </p>
       </div>
 

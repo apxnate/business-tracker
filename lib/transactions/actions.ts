@@ -1,8 +1,14 @@
 "use server";
 
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { categories, customers, transactions } from "@/lib/db/schema";
+import {
+  categories,
+  customers,
+  products,
+  stockMovements,
+  transactions,
+} from "@/lib/db/schema";
 import { getActiveBusiness } from "@/lib/business/queries";
 import { transactionFormSchema, type TransactionFormValues } from "./schema";
 import {
@@ -43,6 +49,54 @@ async function resolveCustomer(customerId: string, businessId: string) {
   return customer;
 }
 
+async function resolveProduct(productId: string, businessId: string) {
+  const [product] = await db
+    .select({ id: products.id, name: products.name })
+    .from(products)
+    .where(and(eq(products.id, productId), eq(products.businessId, businessId)))
+    .limit(1);
+  if (!product) throw new Error("Product not found.");
+  return product;
+}
+
+/**
+ * Keeps product stock in sync with which product (if any) a sale
+ * transaction links to: reverses the old link's decrement, applies the
+ * new link's decrement. A no-op when the link didn't change.
+ */
+async function reconcileProductLink(
+  oldProductId: string | null,
+  newProductId: string | null
+) {
+  if (oldProductId === newProductId) return;
+
+  if (oldProductId) {
+    await db
+      .update(products)
+      .set({ stock: sql`${products.stock} + 1` })
+      .where(eq(products.id, oldProductId));
+    await db.insert(stockMovements).values({
+      productId: oldProductId,
+      delta: 1,
+      reason: "correction",
+      note: "Unlinked from a sale transaction",
+    });
+  }
+
+  if (newProductId) {
+    await db
+      .update(products)
+      .set({ stock: sql`${products.stock} - 1` })
+      .where(eq(products.id, newProductId));
+    await db.insert(stockMovements).values({
+      productId: newProductId,
+      delta: -1,
+      reason: "sale",
+      note: "Linked to a sale transaction",
+    });
+  }
+}
+
 export async function fetchTransactionsPage(
   filters: TransactionFilters,
   offset: number
@@ -71,6 +125,14 @@ export async function createTransaction(
     ? await resolveCustomer(values.customerId, business.id)
     : null;
 
+  const product = values.productId
+    ? await resolveProduct(values.productId, business.id)
+    : null;
+
+  if (product && values.kind !== "income") {
+    throw new Error("Only income transactions can be linked to a product.");
+  }
+
   const [created] = await db
     .insert(transactions)
     .values({
@@ -81,8 +143,13 @@ export async function createTransaction(
       description: values.description || null,
       date: values.date,
       customerId: values.customerId ?? null,
+      productId: values.productId ?? null,
     })
     .returning();
+
+  if (product) {
+    await reconcileProductLink(null, product.id);
+  }
 
   return {
     id: created.id,
@@ -93,6 +160,7 @@ export async function createTransaction(
     createdAt: created.createdAt,
     category,
     customer,
+    product,
   };
 }
 
@@ -103,6 +171,13 @@ export async function updateTransaction(
   const business = await requireActiveBusiness();
   const values = transactionFormSchema.parse(input);
 
+  const [existing] = await db
+    .select({ productId: transactions.productId })
+    .from(transactions)
+    .where(and(eq(transactions.id, id), eq(transactions.businessId, business.id)))
+    .limit(1);
+  if (!existing) throw new Error("Transaction not found.");
+
   const category = await resolveCategory(values.categoryId, business.id);
   if (category.kind !== values.kind) {
     throw new Error("Category doesn't match the selected kind.");
@@ -111,6 +186,14 @@ export async function updateTransaction(
   const customer = values.customerId
     ? await resolveCustomer(values.customerId, business.id)
     : null;
+
+  const product = values.productId
+    ? await resolveProduct(values.productId, business.id)
+    : null;
+
+  if (product && values.kind !== "income") {
+    throw new Error("Only income transactions can be linked to a product.");
+  }
 
   const [updated] = await db
     .update(transactions)
@@ -121,6 +204,7 @@ export async function updateTransaction(
       description: values.description || null,
       date: values.date,
       customerId: values.customerId ?? null,
+      productId: values.productId ?? null,
     })
     .where(
       and(eq(transactions.id, id), eq(transactions.businessId, business.id))
@@ -128,6 +212,8 @@ export async function updateTransaction(
     .returning();
 
   if (!updated) throw new Error("Transaction not found.");
+
+  await reconcileProductLink(existing.productId, product?.id ?? null);
 
   return {
     id: updated.id,
@@ -138,6 +224,7 @@ export async function updateTransaction(
     createdAt: updated.createdAt,
     category,
     customer,
+    product,
   };
 }
 
@@ -149,7 +236,12 @@ export async function deleteTransaction(id: string): Promise<void> {
     .where(
       and(eq(transactions.id, id), eq(transactions.businessId, business.id))
     )
-    .returning({ id: transactions.id });
+    .returning({ id: transactions.id, productId: transactions.productId });
 
   if (result.length === 0) throw new Error("Transaction not found.");
+
+  const [deleted] = result;
+  if (deleted.productId) {
+    await reconcileProductLink(deleted.productId, null);
+  }
 }

@@ -2,7 +2,7 @@ import "server-only";
 import { and, desc, eq, gte, lte, sql, type SQL } from "drizzle-orm";
 import { format } from "date-fns";
 import { db } from "@/lib/db";
-import { categories, customers, transactions } from "@/lib/db/schema";
+import { categories, customers, products, transactions } from "@/lib/db/schema";
 import { PAGE_SIZE, resolveDateRange, type TransactionFilters } from "./constants";
 
 export type TransactionListItem = {
@@ -14,6 +14,7 @@ export type TransactionListItem = {
   createdAt: Date;
   category: { id: string; name: string; color: string; kind: "income" | "expense" };
   customer: { id: string; name: string } | null;
+  product: { id: string; name: string } | null;
 };
 
 function buildWhere(businessId: string, filters: TransactionFilters): SQL {
@@ -56,10 +57,12 @@ export async function queryTransactions(
         kind: categories.kind,
       },
       customer: { id: customers.id, name: customers.name },
+      product: { id: products.id, name: products.name },
     })
     .from(transactions)
     .innerJoin(categories, eq(transactions.categoryId, categories.id))
     .leftJoin(customers, eq(transactions.customerId, customers.id))
+    .leftJoin(products, eq(transactions.productId, products.id))
     .where(where)
     .orderBy(
       desc(transactions.date),

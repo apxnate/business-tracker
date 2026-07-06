@@ -14,6 +14,7 @@ export const transactionFormSchema = z.object({
     .or(z.literal("")),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a date"),
   customerId: z.string().uuid().optional().nullable(),
+  productId: z.string().uuid().optional().nullable(),
 });
 
 export type TransactionFormValues = z.infer<typeof transactionFormSchema>;
